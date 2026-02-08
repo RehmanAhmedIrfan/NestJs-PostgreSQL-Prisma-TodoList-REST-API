@@ -1,0 +1,36 @@
+// =============================================================================
+// Prisma Schema - Database Models
+// =============================================================================
+// This file defines the database structure. Prisma uses it to:
+// - Generate the Prisma Client (typed DB queries)
+// - Create migrations when schema changes
+// Note: In Prisma v7, DATABASE_URL is configured in prisma.config.ts, not here.
+// =============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// User model - represents an authenticated user who owns todos
+model User {
+  id        Int      @id @default(autoincrement())
+  email     String   @unique
+  password  String
+  todos     Todo[]
+  createdAt DateTime @default(now())
+}
+
+// Todo model - a task/item owned by a user
+model Todo {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String?
+  completed   Boolean  @default(false)
+  user        User     @relation(fields: [userId], references: [id])
+  userId      Int
+  createdAt   DateTime @default(now())
+}
